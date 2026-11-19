@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'21f2c67a082870a08e9e27e8f6c906ca9d5e6006c953004a391853641fd6d050'>;
+  StorageHashBase<'4d0638a3720f6f294313eefa19e794764410a6697a7221fca21a38818376ffe0'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -329,6 +329,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'clinic' | 'workingHours';
   };
   export type public_Service = {
+    active: FieldOutputTypes['public']['Service']['active'];
     clinicId: FieldOutputTypes['public']['Service']['clinicId'];
     durationMinutes: FieldOutputTypes['public']['Service']['durationMinutes'];
     id: FieldOutputTypes['public']['Service']['id'];
@@ -491,6 +492,16 @@ type ContractBase = Omit<
             };
             readonly services: {
               columns: {
+                readonly active: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
                 readonly clinic_id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -770,6 +781,10 @@ type ContractBase = Omit<
           };
           readonly Service: {
             readonly fields: {
+              readonly active: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly clinicId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -809,6 +824,7 @@ type ContractBase = Omit<
               readonly table: 'services';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly active: { readonly column: 'active' };
                 readonly clinicId: { readonly column: 'clinic_id' };
                 readonly durationMinutes: { readonly column: 'duration_minutes' };
                 readonly id: { readonly column: 'id' };
