@@ -215,6 +215,13 @@
           },
           "Service": {
             "fields": {
+              "active": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "clinicId": {
                 "nullable": false,
                 "type": {
@@ -271,6 +278,9 @@
             },
             "storage": {
               "fields": {
+                "active": {
+                  "column": "active"
+                },
                 "clinicId": {
                   "column": "clinic_id"
                 },
@@ -513,6 +523,15 @@
             },
             "services": {
               "columns": {
+                "active": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "clinic_id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -668,7 +687,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "21f2c67a082870a08e9e27e8f6c906ca9d5e6006c953004a391853641fd6d050"
+    "storageHash": "4d0638a3720f6f294313eefa19e794764410a6697a7221fca21a38818376ffe0"
   },
   "capabilities": {
     "postgres": {

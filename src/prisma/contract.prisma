@@ -33,6 +33,7 @@ namespace public {
     name            String
     durationMinutes Int    @map("duration_minutes")
     priceCents      Int?   @map("price_cents")
+    active          Boolean@default(true)
 
     @@index([clinicId])
     @@map("services")
