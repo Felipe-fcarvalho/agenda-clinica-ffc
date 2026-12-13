@@ -23,4 +23,10 @@ FROM professionals p
 CROSS JOIN (VALUES (1), (2), (3), (4), (5)) AS d(weekday)
 CROSS JOIN (VALUES (540, 720), (840, 1080)) AS h(start_minute, end_minute);
 
+-- Liga cada profissional aos serviços da clínica (precisa vir DEPOIS dos serviços)
+INSERT INTO professional_services (professional_id, service_id)
+SELECT p.id, s.id
+FROM professionals p
+JOIN services s ON s.clinic_id = p.clinic_id;
+
 COMMIT;

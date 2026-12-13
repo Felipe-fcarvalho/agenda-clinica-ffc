@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'4d0638a3720f6f294313eefa19e794764410a6697a7221fca21a38818376ffe0'>;
+  StorageHashBase<'23ae1e1d3b31fed4d69f35d6cf40e9c0afb472e0fa9cc42edd0024c588a0706e'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -325,8 +325,16 @@ export namespace Models {
     name: FieldOutputTypes['public']['Professional']['name'];
     specialty: FieldOutputTypes['public']['Professional']['specialty'];
     clinic: public_Clinic;
+    services: public_Service[];
     workingHours: public_WorkingHours[];
-    readonly [RelationKeys]?: 'clinic' | 'workingHours';
+    readonly [RelationKeys]?: 'clinic' | 'services' | 'workingHours';
+  };
+  export type public_ProfessionalService = {
+    professionalId: FieldOutputTypes['public']['ProfessionalService']['professionalId'];
+    serviceId: FieldOutputTypes['public']['ProfessionalService']['serviceId'];
+    professional: public_Professional;
+    service: public_Service;
+    readonly [RelationKeys]?: 'professional' | 'service';
   };
   export type public_Service = {
     active: FieldOutputTypes['public']['Service']['active'];
@@ -336,7 +344,8 @@ export namespace Models {
     name: FieldOutputTypes['public']['Service']['name'];
     priceCents: FieldOutputTypes['public']['Service']['priceCents'];
     clinic: public_Clinic;
-    readonly [RelationKeys]?: 'clinic';
+    professionals: public_Professional[];
+    readonly [RelationKeys]?: 'clinic' | 'professionals';
   };
   export type public_WorkingHours = {
     endMinute: FieldOutputTypes['public']['WorkingHours']['endMinute'];
@@ -353,6 +362,7 @@ export declare const models: {
   public: {
     Clinic: Models.public_Clinic;
     Professional: Models.public_Professional;
+    ProfessionalService: Models.public_ProfessionalService;
     Service: Models.public_Service;
     WorkingHours: Models.public_WorkingHours;
   };
@@ -423,6 +433,64 @@ type ContractBase = Omit<
               uniques: readonly [{ readonly columns: readonly ['slug'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly professional_services: {
+              columns: {
+                readonly professional_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly service_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['professional_id', 'service_id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'professional_services_professional_id_idx_70a95815';
+                  readonly prefix: 'professional_services_professional_id_idx';
+                  readonly columns: readonly ['professional_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'professional_services_service_id_idx_cd05e196';
+                  readonly prefix: 'professional_services_service_id_idx';
+                  readonly columns: readonly ['service_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'professional_services';
+                    readonly columns: readonly ['professional_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'professionals';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'professional_services';
+                    readonly columns: readonly ['service_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'services';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly professionals: {
               columns: {
@@ -642,6 +710,10 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly clinics: { readonly namespace: 'public' & NamespaceId; readonly model: 'Clinic' };
+    readonly professional_services: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ProfessionalService';
+    };
     readonly professionals: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Professional';
@@ -755,6 +827,24 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly services: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Service';
+                };
+                readonly cardinality: 'N:M';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['professional_id'];
+                };
+                readonly through: {
+                  readonly table: 'professional_services';
+                  readonly namespaceId: 'public';
+                  readonly parentColumns: readonly ['professional_id'];
+                  readonly childColumns: readonly ['service_id'];
+                  readonly targetColumns: readonly ['id'];
+                };
+              };
               readonly workingHours: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -776,6 +866,52 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly specialty: { readonly column: 'specialty' };
+              };
+            };
+          };
+          readonly ProfessionalService: {
+            readonly fields: {
+              readonly professionalId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly serviceId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly professional: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Professional';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['professionalId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly service: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Service';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['serviceId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'professional_services';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly professionalId: { readonly column: 'professional_id' };
+                readonly serviceId: { readonly column: 'service_id' };
               };
             };
           };
@@ -817,6 +953,24 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['clinicId'];
                   readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly professionals: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Professional';
+                };
+                readonly cardinality: 'N:M';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['service_id'];
+                };
+                readonly through: {
+                  readonly table: 'professional_services';
+                  readonly namespaceId: 'public';
+                  readonly parentColumns: readonly ['service_id'];
+                  readonly childColumns: readonly ['professional_id'];
+                  readonly targetColumns: readonly ['id'];
                 };
               };
             };

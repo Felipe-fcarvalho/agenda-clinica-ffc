@@ -8,6 +8,10 @@
       "model": "Clinic",
       "namespace": "public"
     },
+    "professional_services": {
+      "model": "ProfessionalService",
+      "namespace": "public"
+    },
     "professionals": {
       "model": "Professional",
       "namespace": "public"
@@ -175,6 +179,34 @@
                   "namespace": "public"
                 }
               },
+              "services": {
+                "cardinality": "N:M",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "professional_id"
+                  ]
+                },
+                "through": {
+                  "childColumns": [
+                    "service_id"
+                  ],
+                  "namespaceId": "public",
+                  "parentColumns": [
+                    "professional_id"
+                  ],
+                  "table": "professional_services",
+                  "targetColumns": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Service",
+                  "namespace": "public"
+                }
+              },
               "workingHours": {
                 "cardinality": "1:N",
                 "on": {
@@ -211,6 +243,70 @@
               },
               "namespaceId": "public",
               "table": "professionals"
+            }
+          },
+          "ProfessionalService": {
+            "fields": {
+              "professionalId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "serviceId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "professional": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "professionalId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Professional",
+                  "namespace": "public"
+                }
+              },
+              "service": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "serviceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Service",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "professionalId": {
+                  "column": "professional_id"
+                },
+                "serviceId": {
+                  "column": "service_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "professional_services"
             }
           },
           "Service": {
@@ -272,6 +368,34 @@
                 },
                 "to": {
                   "model": "Clinic",
+                  "namespace": "public"
+                }
+              },
+              "professionals": {
+                "cardinality": "N:M",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "service_id"
+                  ]
+                },
+                "through": {
+                  "childColumns": [
+                    "professional_id"
+                  ],
+                  "namespaceId": "public",
+                  "parentColumns": [
+                    "service_id"
+                  ],
+                  "table": "professional_services",
+                  "targetColumns": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Professional",
                   "namespace": "public"
                 }
               }
@@ -445,6 +569,87 @@
                   ]
                 }
               ]
+            },
+            "professional_services": {
+              "columns": {
+                "professional_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "service_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "professional_services_professional_id_idx_70a95815"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "professional_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "professional_services"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "professionals"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "professional_services_service_id_idx_cd05e196"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "service_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "professional_services"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "services"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "professional_id"
+                  ],
+                  "name": "professional_services_professional_id_idx_70a95815",
+                  "prefix": "professional_services_professional_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "service_id"
+                  ],
+                  "name": "professional_services_service_id_idx_cd05e196",
+                  "prefix": "professional_services_service_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "professional_id",
+                  "service_id"
+                ]
+              },
+              "uniques": []
             },
             "professionals": {
               "columns": {
@@ -687,7 +892,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4d0638a3720f6f294313eefa19e794764410a6697a7221fca21a38818376ffe0"
+    "storageHash": "23ae1e1d3b31fed4d69f35d6cf40e9c0afb472e0fa9cc42edd0024c588a0706e"
   },
   "capabilities": {
     "postgres": {
