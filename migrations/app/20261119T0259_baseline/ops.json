@@ -1,0 +1,611 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.clinics",
+    "label": "Create table \"clinics\"",
+    "summary": "Creates table \"clinics\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "clinics"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"clinics\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"clinics\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"clinics\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"clinics\"",
+        "sql": "CREATE TABLE \"public\".\"clinics\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"name\" text NOT NULL,\n  \"slug\" text NOT NULL,\n  \"timezone\" text DEFAULT 'America/Sao_Paulo' NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"clinics\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"clinics\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"clinics\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.professionals",
+    "label": "Create table \"professionals\"",
+    "summary": "Creates table \"professionals\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "professionals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"professionals\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"professionals\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"professionals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"professionals\"",
+        "sql": "CREATE TABLE \"public\".\"professionals\" (\n  \"active\" bool DEFAULT true NOT NULL,\n  \"clinic_id\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"name\" text NOT NULL,\n  \"specialty\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"professionals\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"professionals\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"professionals\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.services",
+    "label": "Create table \"services\"",
+    "summary": "Creates table \"services\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "services"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"services\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"services\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"services\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"services\"",
+        "sql": "CREATE TABLE \"public\".\"services\" (\n  \"clinic_id\" int4 NOT NULL,\n  \"duration_minutes\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"name\" text NOT NULL,\n  \"price_cents\" int4,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"services\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"services\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"services\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.working_hours",
+    "label": "Create table \"working_hours\"",
+    "summary": "Creates table \"working_hours\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "working_hours"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"working_hours\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"working_hours\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"working_hours\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"working_hours\"",
+        "sql": "CREATE TABLE \"public\".\"working_hours\" (\n  \"end_minute\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"professional_id\" int4 NOT NULL,\n  \"start_minute\" int4 NOT NULL,\n  \"weekday\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"working_hours\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"working_hours\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"working_hours\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.clinics.clinics_slug_key",
+    "label": "Add unique constraint on \"clinics\" (slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "clinics_slug_key",
+        "table": "clinics"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"clinics_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "clinics_slug_key",
+          "public",
+          "\"public\".\"clinics\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"clinics_slug_key\" on \"clinics\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"clinics_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"clinics\" ADD CONSTRAINT \"clinics_slug_key\" UNIQUE (\"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"clinics_slug_key\" exists on (slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "clinics_slug_key",
+          "public",
+          "\"public\".\"clinics\"",
+          "u",
+          "[\"slug\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.professionals.professionals_clinic_id_idx_4265e318",
+    "label": "Create index \"professionals_clinic_id_idx_4265e318\" on \"professionals\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "professionals_clinic_id_idx_4265e318",
+        "table": "professionals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"professionals_clinic_id_idx_4265e318\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"professionals_clinic_id_idx_4265e318\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"professionals_clinic_id_idx_4265e318\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"professionals_clinic_id_idx_4265e318\"",
+        "sql": "CREATE INDEX \"professionals_clinic_id_idx_4265e318\" ON \"public\".\"professionals\" (\"clinic_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"professionals_clinic_id_idx_4265e318\" exists on \"professionals\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"professionals_clinic_id_idx_4265e318\"",
+          "i",
+          "I",
+          "\"public\".\"professionals\"",
+          "btree",
+          "[\"clinic_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.services.services_clinic_id_idx_4265e318",
+    "label": "Create index \"services_clinic_id_idx_4265e318\" on \"services\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "services_clinic_id_idx_4265e318",
+        "table": "services"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"services_clinic_id_idx_4265e318\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"services_clinic_id_idx_4265e318\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"services_clinic_id_idx_4265e318\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"services_clinic_id_idx_4265e318\"",
+        "sql": "CREATE INDEX \"services_clinic_id_idx_4265e318\" ON \"public\".\"services\" (\"clinic_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"services_clinic_id_idx_4265e318\" exists on \"services\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"services_clinic_id_idx_4265e318\"",
+          "i",
+          "I",
+          "\"public\".\"services\"",
+          "btree",
+          "[\"clinic_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.working_hours.working_hours_professional_id_idx_70a95815",
+    "label": "Create index \"working_hours_professional_id_idx_70a95815\" on \"working_hours\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "working_hours_professional_id_idx_70a95815",
+        "table": "working_hours"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"working_hours_professional_id_idx_70a95815\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"working_hours_professional_id_idx_70a95815\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"working_hours_professional_id_idx_70a95815\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"working_hours_professional_id_idx_70a95815\"",
+        "sql": "CREATE INDEX \"working_hours_professional_id_idx_70a95815\" ON \"public\".\"working_hours\" (\"professional_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"working_hours_professional_id_idx_70a95815\" exists on \"working_hours\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"working_hours_professional_id_idx_70a95815\"",
+          "i",
+          "I",
+          "\"public\".\"working_hours\"",
+          "btree",
+          "[\"professional_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.working_hours.working_hours_professional_id_weekday_idx_ea6b476e",
+    "label": "Create index \"working_hours_professional_id_weekday_idx_ea6b476e\" on \"working_hours\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "working_hours_professional_id_weekday_idx_ea6b476e",
+        "table": "working_hours"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"working_hours_professional_id_weekday_idx_ea6b476e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"working_hours_professional_id_weekday_idx_ea6b476e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"working_hours_professional_id_weekday_idx_ea6b476e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"working_hours_professional_id_weekday_idx_ea6b476e\"",
+        "sql": "CREATE INDEX \"working_hours_professional_id_weekday_idx_ea6b476e\" ON \"public\".\"working_hours\" (\"professional_id\", \"weekday\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"working_hours_professional_id_weekday_idx_ea6b476e\" exists on \"working_hours\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"working_hours_professional_id_weekday_idx_ea6b476e\"",
+          "i",
+          "I",
+          "\"public\".\"working_hours\"",
+          "btree",
+          "[\"professional_id\",\"weekday\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.professionals.professionals_clinic_id_fkey",
+    "label": "Add foreign key \"professionals_clinic_id_fkey\" on \"professionals\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "professionals_clinic_id_fkey",
+        "table": "professionals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"professionals_clinic_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "professionals_clinic_id_fkey",
+          "public",
+          "\"public\".\"professionals\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"professionals_clinic_id_fkey\" on \"professionals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"professionals_clinic_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"professionals\"\nADD CONSTRAINT \"professionals_clinic_id_fkey\"\nFOREIGN KEY (\"clinic_id\")\nREFERENCES \"public\".\"clinics\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"professionals_clinic_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "professionals_clinic_id_fkey",
+          "public",
+          "\"public\".\"professionals\"",
+          "f",
+          "[\"clinic_id\"]",
+          "\"public\".\"clinics\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.services.services_clinic_id_fkey",
+    "label": "Add foreign key \"services_clinic_id_fkey\" on \"services\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "services_clinic_id_fkey",
+        "table": "services"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"services_clinic_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "services_clinic_id_fkey",
+          "public",
+          "\"public\".\"services\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"services_clinic_id_fkey\" on \"services\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"services_clinic_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"services\"\nADD CONSTRAINT \"services_clinic_id_fkey\"\nFOREIGN KEY (\"clinic_id\")\nREFERENCES \"public\".\"clinics\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"services_clinic_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "services_clinic_id_fkey",
+          "public",
+          "\"public\".\"services\"",
+          "f",
+          "[\"clinic_id\"]",
+          "\"public\".\"clinics\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.working_hours.working_hours_professional_id_fkey",
+    "label": "Add foreign key \"working_hours_professional_id_fkey\" on \"working_hours\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "working_hours_professional_id_fkey",
+        "table": "working_hours"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"working_hours_professional_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "working_hours_professional_id_fkey",
+          "public",
+          "\"public\".\"working_hours\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"working_hours_professional_id_fkey\" on \"working_hours\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"working_hours_professional_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"working_hours\"\nADD CONSTRAINT \"working_hours_professional_id_fkey\"\nFOREIGN KEY (\"professional_id\")\nREFERENCES \"public\".\"professionals\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"working_hours_professional_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "working_hours_professional_id_fkey",
+          "public",
+          "\"public\".\"working_hours\"",
+          "f",
+          "[\"professional_id\"]",
+          "\"public\".\"professionals\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]
