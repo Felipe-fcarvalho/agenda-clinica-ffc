@@ -1,0 +1,251 @@
+[
+  {
+    "id": "table.professional_services",
+    "label": "Create table \"professional_services\"",
+    "summary": "Creates table \"professional_services\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "professional_services"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"professional_services\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"professional_services\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"professional_services\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"professional_services\"",
+        "sql": "CREATE TABLE \"public\".\"professional_services\" (\n  \"professional_id\" int4 NOT NULL,\n  \"service_id\" int4 NOT NULL,\n  PRIMARY KEY (\"professional_id\", \"service_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"professional_services\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"professional_services\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"professional_services\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.professional_services.professional_services_professional_id_idx_70a95815",
+    "label": "Create index \"professional_services_professional_id_idx_70a95815\" on \"professional_services\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "professional_services_professional_id_idx_70a95815",
+        "table": "professional_services"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"professional_services_professional_id_idx_70a95815\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"professional_services_professional_id_idx_70a95815\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"professional_services_professional_id_idx_70a95815\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"professional_services_professional_id_idx_70a95815\"",
+        "sql": "CREATE INDEX \"professional_services_professional_id_idx_70a95815\" ON \"public\".\"professional_services\" (\"professional_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"professional_services_professional_id_idx_70a95815\" exists on \"professional_services\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"professional_services_professional_id_idx_70a95815\"",
+          "i",
+          "I",
+          "\"public\".\"professional_services\"",
+          "btree",
+          "[\"professional_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.professional_services.professional_services_service_id_idx_cd05e196",
+    "label": "Create index \"professional_services_service_id_idx_cd05e196\" on \"professional_services\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "professional_services_service_id_idx_cd05e196",
+        "table": "professional_services"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"professional_services_service_id_idx_cd05e196\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"professional_services_service_id_idx_cd05e196\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"professional_services_service_id_idx_cd05e196\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"professional_services_service_id_idx_cd05e196\"",
+        "sql": "CREATE INDEX \"professional_services_service_id_idx_cd05e196\" ON \"public\".\"professional_services\" (\"service_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"professional_services_service_id_idx_cd05e196\" exists on \"professional_services\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"professional_services_service_id_idx_cd05e196\"",
+          "i",
+          "I",
+          "\"public\".\"professional_services\"",
+          "btree",
+          "[\"service_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.professional_services.professional_services_professional_id_fkey",
+    "label": "Add foreign key \"professional_services_professional_id_fkey\" on \"professional_services\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "professional_services_professional_id_fkey",
+        "table": "professional_services"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"professional_services_professional_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "professional_services_professional_id_fkey",
+          "public",
+          "\"public\".\"professional_services\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"professional_services_professional_id_fkey\" on \"professional_services\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"professional_services_professional_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"professional_services\"\nADD CONSTRAINT \"professional_services_professional_id_fkey\"\nFOREIGN KEY (\"professional_id\")\nREFERENCES \"public\".\"professionals\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"professional_services_professional_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "professional_services_professional_id_fkey",
+          "public",
+          "\"public\".\"professional_services\"",
+          "f",
+          "[\"professional_id\"]",
+          "\"public\".\"professionals\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.professional_services.professional_services_service_id_fkey",
+    "label": "Add foreign key \"professional_services_service_id_fkey\" on \"professional_services\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "professional_services_service_id_fkey",
+        "table": "professional_services"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"professional_services_service_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "professional_services_service_id_fkey",
+          "public",
+          "\"public\".\"professional_services\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"professional_services_service_id_fkey\" on \"professional_services\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"professional_services_service_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"professional_services\"\nADD CONSTRAINT \"professional_services_service_id_fkey\"\nFOREIGN KEY (\"service_id\")\nREFERENCES \"public\".\"services\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"professional_services_service_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "professional_services_service_id_fkey",
+          "public",
+          "\"public\".\"professional_services\"",
+          "f",
+          "[\"service_id\"]",
+          "\"public\".\"services\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]
