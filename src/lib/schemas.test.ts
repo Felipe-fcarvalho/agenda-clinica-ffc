@@ -1,4 +1,5 @@
 import { serviceSchema } from "./schemas";
+import { workingHoursSchema } from "./schemas";
 
 describe("serviceSchema", () => {
   const valid = { name: "Consulta", durationMinutes: 30, priceReais: 150 };
@@ -32,6 +33,40 @@ describe("serviceSchema", () => {
 
   it("recusa preço negativo", () => {
     expect(serviceSchema.safeParse({ ...valid, priceReais: -1 }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("workingHoursSchema", () => {
+  const valid = { weekday: "1", start: "09:00", end: "12:00" };
+
+  it("aceita uma faixa válida e converte o dia para número", () => {
+    const result = workingHoursSchema.safeParse(valid);
+    expect(result.success && result.data.weekday).toBe(1);
+  });
+
+  it("recusa término antes do início", () => {
+    expect(
+      workingHoursSchema.safeParse({ ...valid, start: "12:00", end: "09:00" })
+        .success,
+    ).toBe(false);
+  });
+
+  it("recusa término igual ao início", () => {
+    expect(
+      workingHoursSchema.safeParse({ ...valid, end: "09:00" }).success,
+    ).toBe(false);
+  });
+
+  it.each(["9:00", "25:00", "12:60", ""])("recusa o horário %s", (start) => {
+    expect(workingHoursSchema.safeParse({ ...valid, start }).success).toBe(
+      false,
+    );
+  });
+
+  it.each(["7", "-1"])("recusa o dia %s", (weekday) => {
+    expect(workingHoursSchema.safeParse({ ...valid, weekday }).success).toBe(
       false,
     );
   });

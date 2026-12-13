@@ -1,4 +1,32 @@
 import { z } from "zod";
+import { timeToMinutes } from "./time";
+
+const timeField = (label: string) =>
+  z
+    .string({ error: `Informe o horário ${label}` })
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use o formato HH:MM");
+
+// Aqui os dados vêm de um FormData (tudo é texto), por isso o coerce no dia
+export const workingHoursSchema = z
+  .object({
+    weekday: z.coerce
+      .number()
+      .int()
+      .min(0, "Dia inválido")
+      .max(6, "Dia inválido"),
+    start: timeField("inicial"),
+    end: timeField("final"),
+  })
+  .refine((d) => timeToMinutes(d.start) < timeToMinutes(d.end), {
+    message: "O término precisa ser depois do início",
+    path: ["end"],
+  });
+
+export type WorkingHoursState = {
+  ok?: boolean;
+  error?: string;
+  fieldErrors?: Record<string, string>;
+};
 
 export const serviceSchema = z.object({
   name: z

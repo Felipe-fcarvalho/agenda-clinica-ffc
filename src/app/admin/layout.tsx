@@ -14,7 +14,12 @@ export default function AdminLayout({
         <Link href="/admin/servicos" className="text-zinc-300 hover:text-white">
           Serviços
         </Link>
-        <span className="text-zinc-600">Profissionais (em breve)</span>
+        <Link
+          href="/admin/profissionais"
+          className="text-zinc-300 hover:text-white"
+        >
+          Profissionais
+        </Link>
       </nav>
       {children}
     </div>
