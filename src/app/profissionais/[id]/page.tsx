@@ -10,6 +10,7 @@ import {
   removeWorkingHours,
   saveProfessionalServices,
 } from "./actions";
+import { requireAdmin } from "@/lib/session";
 
 const DISPLAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
@@ -18,6 +19,7 @@ async function ProfessionalDetails({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdmin();
   const { id } = await params;
   const professionalId = Number(id);
   if (!Number.isInteger(professionalId)) notFound();

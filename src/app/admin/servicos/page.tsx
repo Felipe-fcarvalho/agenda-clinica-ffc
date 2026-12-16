@@ -4,6 +4,7 @@ import { getClinic } from "@/lib/clinic";
 import { db } from "@/prisma/db";
 import { deactivateService } from "./actions";
 import { connection } from "next/server";
+import { requireAdmin } from "@/lib/session";
 
 const brl = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -11,6 +12,7 @@ const brl = new Intl.NumberFormat("pt-BR", {
 });
 
 async function ServiceList() {
+  await requireAdmin();
   await connection();
 
   const clinic = await getClinic();

@@ -9,6 +9,7 @@ import {
   type ServiceInput,
 } from "@/lib/schemas";
 import { db } from "@/prisma/db";
+import { requireAdmin } from "@/lib/session";
 
 function toCents(priceReais: number | null) {
   return priceReais === null ? null : Math.round(priceReais * 100);
@@ -17,7 +18,7 @@ function toCents(priceReais: number | null) {
 export async function createService(
   input: ServiceInput,
 ): Promise<ActionResult> {
-  // TODO (marco 3): exigir login de administrador aqui
+  await requireAdmin();
   const parsed = serviceSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -45,7 +46,7 @@ export async function updateService(
   id: number,
   input: ServiceInput,
 ): Promise<ActionResult> {
-  // TODO (marco 3): exigir login de administrador aqui
+  await requireAdmin();
   const parsed = serviceSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -70,7 +71,7 @@ export async function updateService(
 }
 
 export async function deactivateService(id: number): Promise<void> {
-  // TODO (marco 3): exigir login de administrador aqui
+  await requireAdmin();
   const clinic = await getClinic();
   await db.orm.public.Service.where({ id, clinicId: clinic.id }).update({
     active: false,

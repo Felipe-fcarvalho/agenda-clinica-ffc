@@ -9,6 +9,7 @@ import {
 } from "@/lib/schemas";
 import { overlaps, timeToMinutes } from "@/lib/time";
 import { db } from "@/prisma/db";
+import { requireAdmin } from "@/lib/session";
 
 async function findProfessional(professionalId: number) {
   const clinic = await getClinic();
@@ -24,7 +25,7 @@ export async function addWorkingHours(
   _previous: WorkingHoursState,
   formData: FormData,
 ): Promise<WorkingHoursState> {
-  // TODO (marco 3): exigir login de administrador aqui
+  await requireAdmin();
   const parsed = workingHoursSchema.safeParse({
     weekday: formData.get("weekday"),
     start: formData.get("start"),
@@ -69,7 +70,7 @@ export async function removeWorkingHours(
   professionalId: number,
   workingHoursId: number,
 ): Promise<void> {
-  // TODO (marco 3): exigir login de administrador aqui
+  await requireAdmin();
   const { professional } = await findProfessional(professionalId);
   if (!professional) return;
 
@@ -85,7 +86,7 @@ export async function saveProfessionalServices(
   professionalId: number,
   formData: FormData,
 ): Promise<void> {
-  // TODO (marco 3): exigir login de administrador aqui
+  await requireAdmin();
   const { clinic, professional } = await findProfessional(professionalId);
   if (!professional) return;
 

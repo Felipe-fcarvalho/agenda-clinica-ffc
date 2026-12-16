@@ -62,3 +62,36 @@ export function toFieldErrors(
   }
   return errors;
 }
+
+export const signInSchema = z.object({
+  email: z
+    .string({ error: "Informe o e-mail" })
+    .trim()
+    .email("E-mail inválido"),
+  password: z.string({ error: "Informe a senha" }).min(1, "Informe a senha"),
+});
+
+export const signUpSchema = z
+  .object({
+    name: z
+      .string({ error: "Informe o nome" })
+      .trim()
+      .min(2, "O nome precisa ter ao menos 2 caracteres")
+      .max(80, "Use no máximo 80 caracteres"),
+    email: z
+      .string({ error: "Informe o e-mail" })
+      .trim()
+      .email("E-mail inválido"),
+    password: z
+      .string({ error: "Informe a senha" })
+      .min(8, "A senha precisa ter ao menos 8 caracteres")
+      .max(128, "Use no máximo 128 caracteres"),
+    confirmPassword: z.string({ error: "Confirme a senha" }),
+  })
+  .refine((d) => d.password === d.confirmPassword, {
+    message: "As senhas não conferem",
+    path: ["confirmPassword"],
+  });
+
+export type SignInInput = z.infer<typeof signInSchema>;
+export type SignUpInput = z.infer<typeof signUpSchema>;
