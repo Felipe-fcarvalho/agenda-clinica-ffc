@@ -3,8 +3,10 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { getClinic } from "@/lib/clinic";
 import { db } from "@/prisma/db";
+import { requireAdmin } from "@/lib/session";
 
 async function ProfessionalList() {
+  await requireAdmin();
   await connection();
 
   const clinic = await getClinic();

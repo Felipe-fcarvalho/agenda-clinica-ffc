@@ -1,3 +1,4 @@
+import { UserMenu } from "@/components/auth/UserMenu";
 import Link from "next/link";
 
 export default function AdminLayout({
@@ -20,6 +21,9 @@ export default function AdminLayout({
         >
           Profissionais
         </Link>
+        <div className="ml-auto">
+          <UserMenu />
+        </div>
       </nav>
       {children}
     </div>

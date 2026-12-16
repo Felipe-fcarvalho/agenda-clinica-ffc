@@ -4,12 +4,14 @@ import { ServiceForm } from "@/components/admin/ServiceForm";
 import { getClinic } from "@/lib/clinic";
 import { db } from "@/prisma/db";
 import { updateService } from "../../actions";
+import { requireAdmin } from "@/lib/session";
 
 async function EditServiceForm({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdmin();
   const { id } = await params;
   const serviceId = Number(id);
   if (!Number.isInteger(serviceId)) notFound();

@@ -1,6 +1,6 @@
 name: CI
 
-on: 
+on:
   pull_request:
   push:
     branches: [main]
@@ -10,14 +10,16 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql://agenda:agenda@localhost:5432/agenda
+      BETTER_AUTH_SECRET: segredo-falso-apenas-para-o-ci-0123456789abcdef
+      BETTER_AUTH_URL: http://localhost:3000
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: 
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
           node-version: 24
           cache: npm
-      - run: npm ci 
+      - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm run test
+      - run: npm test
       - run: npm run build

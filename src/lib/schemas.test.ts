@@ -1,5 +1,4 @@
-import { serviceSchema } from "./schemas";
-import { workingHoursSchema } from "./schemas";
+import { serviceSchema, signUpSchema, workingHoursSchema } from "./schemas";
 
 describe("serviceSchema", () => {
   const valid = { name: "Consulta", durationMinutes: 30, priceReais: 150 };
@@ -67,6 +66,42 @@ describe("workingHoursSchema", () => {
 
   it.each(["7", "-1"])("recusa o dia %s", (weekday) => {
     expect(workingHoursSchema.safeParse({ ...valid, weekday }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("signUpSchema", () => {
+  const valid = {
+    name: "Maria Silva",
+    email: "maria@exemplo.com",
+    password: "senha-segura-1",
+    confirmPassword: "senha-segura-1",
+  };
+
+  it("aceita um cadastro válido", () => {
+    expect(signUpSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("recusa senha curta", () => {
+    expect(
+      signUpSchema.safeParse({
+        ...valid,
+        password: "curta",
+        confirmPassword: "curta",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("recusa senhas diferentes", () => {
+    expect(
+      signUpSchema.safeParse({ ...valid, confirmPassword: "outra-senha-1" })
+        .success,
+    ).toBe(false);
+  });
+
+  it("recusa e-mail inválido", () => {
+    expect(signUpSchema.safeParse({ ...valid, email: "maria@" }).success).toBe(
       false,
     );
   });
