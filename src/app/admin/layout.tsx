@@ -1,11 +1,16 @@
 import { UserMenu } from "@/components/auth/UserMenu";
+import { requireAdmin } from "@/lib/session";
 import Link from "next/link";
 
-export default function AdminLayout({
+export const instant = false;
+
+export default async function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  await requireAdmin();
+
   return (
     <div className="mx-auto max-w-4xl p-6">
       <nav
