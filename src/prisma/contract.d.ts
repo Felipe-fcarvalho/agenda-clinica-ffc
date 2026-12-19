@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'23ae1e1d3b31fed4d69f35d6cf40e9c0afb472e0fa9cc42edd0024c588a0706e'>;
+  StorageHashBase<'1cdfa785c3f0419a287eb4066e814eaea2e5cfa5b8fb69869f1624bfc261f4c4'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -308,6 +308,19 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_Appointment = {
+    clientId: FieldOutputTypes['public']['Appointment']['clientId'];
+    createdAt: FieldOutputTypes['public']['Appointment']['createdAt'];
+    endsAt: FieldOutputTypes['public']['Appointment']['endsAt'];
+    id: FieldOutputTypes['public']['Appointment']['id'];
+    professionalId: FieldOutputTypes['public']['Appointment']['professionalId'];
+    serviceId: FieldOutputTypes['public']['Appointment']['serviceId'];
+    startsAt: FieldOutputTypes['public']['Appointment']['startsAt'];
+    status: FieldOutputTypes['public']['Appointment']['status'];
+    professional: public_Professional;
+    service: public_Service;
+    readonly [RelationKeys]?: 'professional' | 'service';
+  };
   export type public_Clinic = {
     createdAt: FieldOutputTypes['public']['Clinic']['createdAt'];
     id: FieldOutputTypes['public']['Clinic']['id'];
@@ -324,10 +337,11 @@ export namespace Models {
     id: FieldOutputTypes['public']['Professional']['id'];
     name: FieldOutputTypes['public']['Professional']['name'];
     specialty: FieldOutputTypes['public']['Professional']['specialty'];
+    appointments: public_Appointment[];
     clinic: public_Clinic;
     services: public_Service[];
     workingHours: public_WorkingHours[];
-    readonly [RelationKeys]?: 'clinic' | 'services' | 'workingHours';
+    readonly [RelationKeys]?: 'appointments' | 'clinic' | 'services' | 'workingHours';
   };
   export type public_ProfessionalService = {
     professionalId: FieldOutputTypes['public']['ProfessionalService']['professionalId'];
@@ -343,9 +357,10 @@ export namespace Models {
     id: FieldOutputTypes['public']['Service']['id'];
     name: FieldOutputTypes['public']['Service']['name'];
     priceCents: FieldOutputTypes['public']['Service']['priceCents'];
+    appointments: public_Appointment[];
     clinic: public_Clinic;
     professionals: public_Professional[];
-    readonly [RelationKeys]?: 'clinic' | 'professionals';
+    readonly [RelationKeys]?: 'appointments' | 'clinic' | 'professionals';
   };
   export type public_WorkingHours = {
     endMinute: FieldOutputTypes['public']['WorkingHours']['endMinute'];
@@ -360,6 +375,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    Appointment: Models.public_Appointment;
     Clinic: Models.public_Clinic;
     Professional: Models.public_Professional;
     ProfessionalService: Models.public_ProfessionalService;
@@ -386,6 +402,124 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly appointments: {
+              columns: {
+                readonly client_id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly ends_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly professional_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly service_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly starts_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'scheduled'>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'appointments_client_id_idx_1bb5a570';
+                  readonly prefix: 'appointments_client_id_idx';
+                  readonly columns: readonly ['client_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'appointments_professional_id_idx_70a95815';
+                  readonly prefix: 'appointments_professional_id_idx';
+                  readonly columns: readonly ['professional_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'appointments_professional_id_starts_at_idx_3f7225cd';
+                  readonly prefix: 'appointments_professional_id_starts_at_idx';
+                  readonly columns: readonly ['professional_id', 'starts_at'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'appointments_service_id_idx_cd05e196';
+                  readonly prefix: 'appointments_service_id_idx';
+                  readonly columns: readonly ['service_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'appointments';
+                    readonly columns: readonly ['professional_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'professionals';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'appointments';
+                    readonly columns: readonly ['service_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'services';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly clinics: {
               columns: {
                 readonly created_at: {
@@ -709,6 +843,10 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly appointments: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Appointment';
+    };
     readonly clinics: { readonly namespace: 'public' & NamespaceId; readonly model: 'Clinic' };
     readonly professional_services: {
       readonly namespace: 'public' & NamespaceId;
@@ -728,6 +866,94 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Appointment: {
+            readonly fields: {
+              readonly clientId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly endsAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly professionalId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly serviceId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly startsAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly professional: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Professional';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['professionalId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly service: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Service';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['serviceId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'appointments';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly clientId: { readonly column: 'client_id' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly endsAt: { readonly column: 'ends_at' };
+                readonly id: { readonly column: 'id' };
+                readonly professionalId: { readonly column: 'professional_id' };
+                readonly serviceId: { readonly column: 'service_id' };
+                readonly startsAt: { readonly column: 'starts_at' };
+                readonly status: { readonly column: 'status' };
+              };
+            };
+          };
           readonly Clinic: {
             readonly fields: {
               readonly createdAt: {
@@ -815,6 +1041,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly appointments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Appointment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['professionalId'];
+                };
+              };
               readonly clinic: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -943,6 +1180,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly appointments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Appointment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['serviceId'];
+                };
+              };
               readonly clinic: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
