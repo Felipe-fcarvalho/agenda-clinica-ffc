@@ -22,6 +22,7 @@ namespace public {
     active       Boolean        @default(true)
     workingHours WorkingHours[]
     services     Service[]
+    appointments Appointment[]
 
     @@index([clinicId])
     @@map("professionals")
@@ -36,9 +37,27 @@ model Service {
     priceCents      Int?           @map("price_cents")
     active          Boolean        @default(true)
     professionals   Professional[]
+    appointments    Appointment[]
 
     @@index([clinicId])
     @@map("services")
+  }
+
+  model Appointment {
+    id             Int          @id @default(autoincrement())
+    professionalId Int          @map("professional_id")
+    professional   Professional @relation(fields: [professionalId], references: [id])
+    serviceId      Int          @map("service_id")
+    service        Service      @relation(fields: [serviceId], references: [id])
+    clientId       String       @map("client_id")
+    startsAt       DateTime     @map("starts_at")
+    endsAt         DateTime     @map("ends_at")
+    status         String       @default("scheduled")
+    createdAt      DateTime     @default(now()) @map("created_at")
+
+    @@index([professionalId, startsAt])
+    @@index([clientId])
+    @@map("appointments")
   }
 
   model ProfessionalService {
