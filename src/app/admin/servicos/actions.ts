@@ -62,7 +62,7 @@ export async function updateService(
   const updated = await db.orm.public.Service.where({
     id,
     clinicId: clinic.id,
-  }).update({ name, durationMinutes, priceCents: toCents(priceReais) });
+  }).updateFirst({ name, durationMinutes, priceCents: toCents(priceReais) });
 
   if (!updated) return { ok: false, error: "Serviço não encontrado." };
 
@@ -73,7 +73,7 @@ export async function updateService(
 export async function deactivateService(id: number): Promise<void> {
   await requireAdmin();
   const clinic = await getClinic();
-  await db.orm.public.Service.where({ id, clinicId: clinic.id }).update({
+  await db.orm.public.Service.where({ id, clinicId: clinic.id }).updateFirst({
     active: false,
   });
 
