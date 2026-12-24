@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { timeToMinutes } from "./time";
+import { isValidDateString } from "./slots";
 
 const timeField = (label: string) =>
   z
@@ -21,6 +22,13 @@ export const workingHoursSchema = z
     message: "O término precisa ser depois do início",
     path: ["end"],
   });
+
+export const bookingSchema = z.object({
+  serviceId: z.coerce.number().int().positive(),
+  professionalId: z.coerce.number().int().positive(),
+  date: z.string().refine(isValidDateString, "Data inválida"),
+  startMinute: z.coerce.number().int().min(0).max(1439),
+});
 
 export type WorkingHoursState = {
   ok?: boolean;

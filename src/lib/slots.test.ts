@@ -2,6 +2,9 @@ import {
   generateSlots,
   isValidDateString,
   localMinuteToDate,
+  addDays,
+  minutesSinceLocalMidnight,
+  todayString,
   weekdayOf,
 } from "./slots";
 
@@ -94,5 +97,25 @@ describe("datas", () => {
     expect(localMinuteToDate("2026-12-21", 540).toISOString()).toBe(
       "2026-12-21T12:00:00.000Z",
     );
+  });
+});
+
+describe("datas relativas", () => {
+  it("calcula 'hoje' no fuso de São Paulo", () => {
+    expect(todayString(new Date("2026-12-21T01:00:00Z"))).toBe("2026-12-20");
+    expect(todayString(new Date("2026-12-21T03:00:00Z"))).toBe("2026-12-21");
+  });
+
+  it("soma dias, inclusive virando o ano", () => {
+    expect(addDays("2026-12-30", 3)).toBe("2027-01-02");
+  });
+
+  it("calcula os minutos desde a meia-noite local", () => {
+    expect(
+      minutesSinceLocalMidnight(
+        new Date("2026-12-21T12:30:00Z"),
+        "2026-12-21",
+      ),
+    ).toBe(570);
   });
 });

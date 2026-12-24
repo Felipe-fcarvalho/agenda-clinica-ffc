@@ -1,4 +1,3 @@
-import { UserMenu } from "@/components/auth/UserMenu";
 import { requireAdmin } from "@/lib/session";
 import Link from "next/link";
 
@@ -26,9 +25,6 @@ export default async function AdminLayout({
         >
           Profissionais
         </Link>
-        <div className="ml-auto">
-          <UserMenu />
-        </div>
       </nav>
       {children}
     </div>

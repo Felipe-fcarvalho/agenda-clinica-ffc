@@ -1,5 +1,19 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Appointment scheduling database rule
+
+Prisma 8 cannot represent the PostgreSQL exclusion constraint in the data
+contract. Apply the idempotent SQL after the appointments table has been
+migrated:
+
+```powershell
+Get-Content src/prisma/constraints.sql -Raw | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U agenda -d agenda
+```
+
+To verify it, run `src/prisma/exclusion-test.sql` the same way without
+`ON_ERROR_STOP`. Its two overlap inserts should report violations of
+`appointments_no_overlap`; the script rolls back all test records.
+
 ## Getting Started
 
 First, run the development server:

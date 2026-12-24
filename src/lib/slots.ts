@@ -17,6 +17,24 @@ export function localMinuteToDate(dateString: string, minute: number): Date {
   return new Date(midnight.getTime() + minute * 60_000);
 }
 
+export function todayString(now: Date = new Date()): string {
+  return new Date(now.getTime() - 3 * 60 * 60_000).toISOString().slice(0, 10);
+}
+
+export function addDays(dateString: string, days: number): string {
+  const noon = new Date(`${dateString}T12:00:00${OFFSET}`);
+  return todayString(new Date(noon.getTime() + days * 86_400_000));
+}
+
+export function minutesSinceLocalMidnight(
+  instant: Date,
+  dateString: string,
+): number {
+  return Math.floor(
+    (instant.getTime() - localMinuteToDate(dateString, 0).getTime()) / 60_000,
+  );
+}
+
 type SlotInput = {
   working: Range[];
   busy: Range[];
