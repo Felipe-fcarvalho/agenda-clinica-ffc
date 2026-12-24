@@ -14,6 +14,19 @@ To verify it, run `src/prisma/exclusion-test.sql` the same way without
 `ON_ERROR_STOP`. Its two overlap inserts should report violations of
 `appointments_no_overlap`; the script rolls back all test records.
 
+## Prisma contract capabilities
+
+The contract requires PostgreSQL 15 or newer. After deploying a contract
+capability change, sign each existing database once with its `DATABASE_URL`:
+
+```bash
+npx prisma db sign --no-advance-ref
+```
+
+Run this after the new application code is live against that database. It
+updates Prisma's contract signature; it does not apply a table migration. Do
+not add it to the application startup process.
+
 ## Getting Started
 
 First, run the development server:

@@ -1,5 +1,10 @@
 // use prisma-8
 
+capabilities {
+  +postgres15
+  +postgresDriver
+}
+
 namespace public {
   model Clinic {
     id            Int            @id @default(autoincrement())
