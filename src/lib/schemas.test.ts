@@ -1,4 +1,9 @@
-import { serviceSchema, signUpSchema, workingHoursSchema } from "./schemas";
+import {
+  bookingSchema,
+  serviceSchema,
+  signUpSchema,
+  workingHoursSchema,
+} from "./schemas";
 
 describe("serviceSchema", () => {
   const valid = { name: "Consulta", durationMinutes: 30, priceReais: 150 };
@@ -104,5 +109,31 @@ describe("signUpSchema", () => {
     expect(signUpSchema.safeParse({ ...valid, email: "maria@" }).success).toBe(
       false,
     );
+  });
+});
+
+describe("bookingSchema", () => {
+  const valid = {
+    serviceId: "1",
+    professionalId: "2",
+    date: "2026-12-21",
+    startMinute: "540",
+  };
+
+  it("aceita e converte os números", () => {
+    const result = bookingSchema.safeParse(valid);
+    expect(result.success && result.data.startMinute).toBe(540);
+  });
+
+  it("recusa data inexistente", () => {
+    expect(
+      bookingSchema.safeParse({ ...valid, date: "2026-02-30" }).success,
+    ).toBe(false);
+  });
+
+  it.each(["-1", "1440", "abc"])("recusa o minuto %s", (startMinute) => {
+    expect(
+      bookingSchema.safeParse({ ...valid, startMinute }).success,
+    ).toBe(false);
   });
 });
